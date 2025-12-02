@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>Scrappy</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: #ffffff;
+      color: #37352f;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 80px 96px 120px;
+    }
+    
+    @media (max-width: 768px) {
+      .page { padding: 60px 24px 100px; }
+    }
+    
+    .page-icon { font-size: 78px; line-height: 1; margin-bottom: 8px; }
+    .page-title { font-size: 40px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+    .page-subtitle { font-size: 14px; color: #9b9a97; }
+    
+    .niche-selector {
+      margin: 24px 0 32px;
+      padding: 12px 0;
+      border-top: 1px solid #e9e9e7;
+      border-bottom: 1px solid #e9e9e7;
+    }
+    .niche-label { font-size: 12px; color: #9b9a97; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .niche-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+    .niche-btn {
+      font-family: inherit; font-size: 14px; padding: 4px 10px;
+      border: none; border-radius: 4px; background: transparent;
+      color: #37352f; cursor: pointer;
+    }
+    .niche-btn:hover { background: #f1f1ef; }
+    .niche-btn.active { background: #e9e9e7; }
+    
+    .heading { font-size: 24px; font-weight: 600; margin: 32px 0 12px; }
+    
+    .callout {
+      display: flex; gap: 12px; padding: 16px;
+      background: #f7f6f3; border-radius: 4px; margin: 8px 0;
+    }
+    .callout-icon { font-size: 20px; }
+    .callout-title { font-weight: 600; font-size: 14px; }
+    .callout-meta { font-size: 12px; color: #6b6b6b; }
+    
+    .property { display: flex; padding: 6px 0; font-size: 14px; border-bottom: 1px solid #f1f1ef; }
+    .property:last-child { border-bottom: none; }
+    .property-name { width: 120px; flex-shrink: 0; color: #9b9a97; font-size: 13px; }
+    .property-value { flex: 1; }
+    .property-value.bold { font-weight: 600; }
+    
+    .copy-wrap { display: flex; gap: 8px; align-items: flex-start; }
+    .copy-text { flex: 1; background: #f7f6f3; padding: 8px 10px; border-radius: 4px; font-size: 13px; word-break: break-word; }
+    .copy-btn {
+      font-family: inherit; font-size: 12px; padding: 6px 10px;
+      border: 1px solid #e9e9e7; border-radius: 4px; background: #fff;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .copy-btn:hover { background: #f7f6f3; }
+    .copy-btn.copied { background: #37352f; color: #fff; border-color: #37352f; }
+    
+    .link { color: #9b9a97; font-size: 13px; text-decoration: underline; margin-top: 8px; display: inline-block; }
+    .link:hover { color: #37352f; }
+    
+    .divider { height: 1px; background: #e9e9e7; margin: 24px 0; }
+    
+    .gallery { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .gallery-item { width: 100px; }
+    .gallery-img { width: 100%; height: 140px; object-fit: cover; border-radius: 4px; background: #f7f6f3; }
+    .gallery-title { font-size: 12px; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gallery-meta { font-size: 11px; color: #9b9a97; }
+    
+    .loading, .empty { text-align: center; padding: 48px; color: #9b9a97; font-size: 14px; }
+    
+    .btn {
+      font-family: inherit; font-size: 14px; padding: 8px 16px;
+      border: 1px solid #e9e9e7; border-radius: 4px; background: #fff;
+      cursor: pointer; margin-top: 16px;
+    }
+    .btn:hover { background: #f7f6f3; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="page-icon">⚡</div>
+    <h1 class="page-title">Scrappy</h1>
+    <p class="page-subtitle">tuff stuff for creators</p>
+    
+    <div class="niche-selector">
+      <div class="niche-label">Your niche</div>
+      <div class="niche-buttons" id="nicheButtons"></div>
+    </div>
+    
+    <div id="content">
+      <div class="empty">Pick a niche to get started</div>
+    </div>
+  </div>
+
+  <script>
+    const NICHES = [
+      { id: 'anime', name: 'Anime & Gaming', icon: '⚔️' },
+      { id: 'finance', name: 'Finance', icon: '📈' },
+      { id: 'fitness', name: 'Fitness', icon: '💪' },
+      { id: 'food', name: 'Food', icon: '🍳' },
+      { id: 'beauty', name: 'Beauty', icon: '💄' },
+      { id: 'sports', name: 'Sports', icon: '⚽' },
+      { id: 'crypto', name: 'Crypto', icon: '🪙' },
+      { id: 'music', name: 'Music', icon: '🎵' },
+      { id: 'tech', name: 'Tech', icon: '💻' },
+      { id: 'parenting', name: 'Parenting', icon: '👶' },
+      { id: 'realestate', name: 'Real Estate', icon: '🏠' },
+      { id: 'fashion', name: 'Fashion', icon: '👗' }
+    ];
+    
+    let currentNiche = localStorage.getItem('scrappy_niche') || null;
+    
+    function renderNicheButtons() {
+      document.getElementById('nicheButtons').innerHTML = NICHES.map(n => 
+        `<button class="niche-btn ${currentNiche === n.id ? 'active' : ''}" onclick="selectNiche('${n.id}')">${n.icon} ${n.name}</button>`
+      ).join('');
+    }
+    
+    function selectNiche(id) {
+      currentNiche = id;
+      localStorage.setItem('scrappy_niche', id);
+      renderNicheButtons();
+      fetchBriefs();
+    }
+    
+    async function fetchBriefs() {
+      document.getElementById('content').innerHTML = '<div class="loading">Loading...</div>';
+      
+      try {
+        const res = await fetch(`/api/briefs?niche=${currentNiche}`);
+        if (!res.ok) throw new Error('Failed');
+        const data = await res.json();
+        localStorage.setItem('scrappy_cache_' + currentNiche, JSON.stringify(data));
+        renderBriefs(data);
+      } catch (e) {
+        const cached = localStorage.getItem('scrappy_cache_' + currentNiche);
+        if (cached) {
+          renderBriefs(JSON.parse(cached));
+        } else {
+          document.getElementById('content').innerHTML = '<div class="empty">Failed to load. <a href="#" onclick="fetchBriefs();return false;">Try again</a></div>';
+        }
+      }
+    }
+    
+    function renderBriefs(data) {
+      let html = '';
+      
+      if (data.briefs && data.briefs.length > 0) {
+        html += `<h2 class="heading">Today's briefs</h2>`;
+        
+        data.briefs.forEach(b => {
+          html += `
+            <div class="callout">
+              <div class="callout-icon">${getIcon(b.type)}</div>
+              <div>
+                <div class="callout-title">${b.title}</div>
+                ${b.engagement ? `<div class="callout-meta">${b.engagement}</div>` : ''}
+              </div>
+            </div>
+            
+            <div class="property">
+              <div class="property-name">Trending</div>
+              <div class="property-value">${b.concept}</div>
+            </div>
+            <div class="property">
+              <div class="property-name">Hook</div>
+              <div class="property-value bold">"${b.hook}"</div>
+            </div>
+            ${b.searchTerm ? `
+            <div class="property">
+              <div class="property-name">Search</div>
+              <div class="property-value">
+                <div class="copy-wrap">
+                  <div class="copy-text">${b.searchTerm}</div>
+                  <button class="copy-btn" onclick="copyText(this, '${esc(b.searchTerm)}')">Copy</button>
+                </div>
+              </div>
+            </div>` : ''}
+            <div class="property">
+              <div class="property-name">Edit style</div>
+              <div class="property-value">${b.editStyle}</div>
+            </div>
+            <div class="property">
+              <div class="property-name">Caption</div>
+              <div class="property-value">
+                <div class="copy-wrap">
+                  <div class="copy-text">${b.caption}</div>
+                  <button class="copy-btn" onclick="copyText(this, \`${escBt(b.caption)}\`)">Copy</button>
+                </div>
+              </div>
+            </div>
+            <div class="property">
+              <div class="property-name">Hashtags</div>
+              <div class="property-value">
+                <div class="copy-wrap">
+                  <div class="copy-text">${b.hashtags}</div>
+                  <button class="copy-btn" onclick="copyText(this, '${b.hashtags}')">Copy</button>
+                </div>
+              </div>
+            </div>
+            ${b.source ? `<a href="${b.source}" target="_blank" class="link">Source →</a>` : ''}
+            <div class="divider"></div>
+          `;
+        });
+      } else {
+        html += '<div class="empty">No briefs found. Try refreshing.</div>';
+      }
+      
+      if (data.trending && data.trending.length > 0) {
+        html += `<h2 class="heading">Currently trending</h2><div class="gallery">`;
+        data.trending.forEach(item => {
+          html += `
+            <div class="gallery-item">
+              ${item.image ? `<img src="${item.image}" class="gallery-img">` : '<div class="gallery-img"></div>'}
+              <div class="gallery-title">${item.title}</div>
+              <div class="gallery-meta">${item.meta || ''}</div>
+            </div>
+          `;
+        });
+        html += '</div>';
+      }
+      
+      html += `<button class="btn" onclick="fetchBriefs()">↻ Refresh</button>`;
+      document.getElementById('content').innerHTML = html;
+    }
+    
+    function getIcon(type) {
+      return { anime: '⚔️', gaming: '🎮', meme: '💀', finance: '📈', fitness: '💪', food: '🍳', beauty: '💄', sports: '⚽', crypto: '🪙', music: '🎵', tech: '💻', parenting: '👶', realestate: '🏠', fashion: '👗' }[type] || '📌';
+    }
+    
+    function esc(s) { return (s||'').replace(/'/g, "\\'").replace(/"/g, '\\"'); }
+    function escBt(s) { return (s||'').replace(/`/g, '\\`'); }
+    
+    function copyText(btn, text) {
+      navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1500);
+    }
+    
+    renderNicheButtons();
+    if (currentNiche) fetchBriefs();
+  </script>
+</body>
+</html>
